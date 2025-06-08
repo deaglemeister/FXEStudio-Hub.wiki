@@ -130,6 +130,110 @@ function generateUUID() {
 var_dump(generateUUID()); // Например: "9f57c106-c21a-47a7-b5c0-b89638b7b29a"
 ```
 
+## Использование в GUI-приложениях на JPHP
+
+### Пример использования в классе формы
+
+```php
+<?php
+namespace app\forms;
+
+use std, gui, framework, app;
+use php\gui\UXDialog; 
+
+class MainForm extends AbstractForm
+{
+    /**
+     * Генерирует криптографически безопасный CSRF-токен
+     * @return string CSRF-токен в шестнадцатеричном формате
+     */
+    public function generateCSRFToken() 
+    {
+        return bin2hex(random_bytes(32));
+    }
+    
+    /**
+     * Обработчик нажатия кнопки
+     */
+    public function doButtonAction() 
+    {
+        $token = $this->generateCSRFToken();
+        UXDialog::show("CSRF Token сгенерирован: $token", 'ИНФОРМАЦИЯ');
+        
+        // Сгенерировать пароль
+        $password = $this->generateSecurePassword(16);
+        UXDialog::show("Сгенерированный пароль: $password", 'ИНФОРМАЦИЯ');
+        
+        // Сгенерировать случайное число
+        $randomNumber = $this->getRandomNumber(1, 1000);
+        UXDialog::show("Случайное число от 1 до 1000: $randomNumber", 'ИНФОРМАЦИЯ');
+    }
+    
+    /**
+     * Генерирует случайный пароль
+     * @param int $length Длина пароля
+     * @return string Случайный пароль
+     */
+    public function generateSecurePassword($length = 12) 
+    {
+        $bytes = random_bytes($length);
+        // Преобразуем в base64 и удаляем небезопасные символы
+        return substr(str_replace(['+', '/', '='], ['', '', ''], base64_encode($bytes)), 0, $length);
+    }
+    
+    /**
+     * Генерирует случайное число в заданном диапазоне
+     * @param int $min Минимальное значение
+     * @param int $max Максимальное значение
+     * @return int Случайное число
+     */
+    public function getRandomNumber($min = 1, $max = 100) 
+    {
+        return random_int($min, $max);
+    }
+}
+```
+
+### Важное замечание для GUI-приложений
+
+При использовании функций `random_bytes()` и `random_int()` в GUI-приложениях, особенно в обработчиках событий, **необходимо помнить**, что:
+
+1. Функции нужно определять как методы класса, а не как глобальные функции, чтобы избежать ошибки "Cannot redeclare function" при повторной загрузке формы.
+
+2. Вызывать эти методы через `$this`, например:
+   ```php
+   // Правильно:
+   $token = $this->generateCSRFToken();
+   
+   // Неправильно (вызовет ошибку при повторной загрузке формы):
+   function generateCSRFToken() { ... }
+   $token = generateCSRFToken();
+   ```
+
+3. Если функция используется в нескольких формах, лучше вынести её в отдельный класс-утилиту, например:
+   ```php
+   <?php
+   namespace app\utils;
+   
+   class SecurityUtils {
+       public static function generateToken() {
+           return bin2hex(random_bytes(32));
+       }
+       
+       public static function generatePassword($length = 12) {
+           // реализация
+       }
+   }
+   ```
+   
+   И использовать так:
+   ```php
+   use app\utils\SecurityUtils;
+   
+   // ...
+   $token = SecurityUtils::generateToken();
+   ```
+
 ## Преимущества использования
 
 1. **Безопасность** - функции используют криптографически стойкие генераторы случайных чисел.
