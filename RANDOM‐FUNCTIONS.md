@@ -49,15 +49,15 @@ int random_int(int $min, int $max)
 <?php
 // Получение 16 случайных байтов (например, для ключа шифрования)
 $bytes = random_bytes(16);
-echo bin2hex($bytes); // Выводит шестнадцатеричное представление байтов
+var_dump(bin2hex($bytes)); // Выводит шестнадцатеричное представление байтов
 
 // Генерация случайного токена для веб-приложения
 $token = bin2hex(random_bytes(32));
-echo $token;
+var_dump($token);
 
 // Создание случайного идентификатора
 $id = bin2hex(random_bytes(8));
-echo $id;
+var_dump($id);
 ```
 
 ### Примеры для random_int()
@@ -66,19 +66,19 @@ echo $id;
 <?php
 // Генерация случайного числа от 1 до 10
 $number = random_int(1, 10);
-echo $number;
+var_dump($number);
 
 // Генерация случайного числа для ID
 $id = random_int(1000000, 9999999);
-echo $id;
+var_dump($id);
 
 // Случайное число в большом диапазоне
 $lottery = random_int(1, PHP_INT_MAX);
-echo $lottery;
+var_dump($lottery);
 
 // Имитация броска кубика
 $dice = random_int(1, 6);
-echo "Выпало: $dice";
+var_dump("Выпало: $dice");
 ```
 
 ## Практические сценарии использования
@@ -94,8 +94,8 @@ function generateSecurePassword($length = 12) {
     return $password;
 }
 
-echo generateSecurePassword(); // Пароль длиной 12 символов
-echo generateSecurePassword(16); // Пароль длиной 16 символов
+var_dump(generateSecurePassword()); // Пароль длиной 12 символов
+var_dump(generateSecurePassword(16)); // Пароль длиной 16 символов
 ```
 
 ### Создание CSRF-токена для форм
@@ -107,7 +107,7 @@ function generateCSRFToken() {
 }
 
 $token = generateCSRFToken();
-echo "<input type='hidden' name='csrf_token' value='$token'>";
+var_dump("<input type='hidden' name='csrf_token' value='$token'>");
 
 // Проверка токена
 function validateCSRFToken($token) {
@@ -127,7 +127,7 @@ function generateUUID() {
     return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
 }
 
-echo generateUUID(); // Например: "9f57c106-c21a-47a7-b5c0-b89638b7b29a"
+var_dump(generateUUID()); // Например: "9f57c106-c21a-47a7-b5c0-b89638b7b29a"
 ```
 
 ## Преимущества использования
